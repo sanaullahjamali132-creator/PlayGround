@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1622" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Brickhaven - an original offline-first 3D open-world action game with local WiFi hotspot multiplayer." />
+    <title>Brickhaven</title>
+    <script type="module" crossorigin src="./assets/index-DPZUljxx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DzfJks6h.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Brickhaven game view"></canvas>
+      <div id="vignette"></div>
+      <div id="damage-flash"></div>
+      <div id="water-tint"></div>
+
+      <!-- ============================ HUD ============================ -->
+      <div id="hud" class="hidden" aria-live="off">
+        <div class="hud-left">
+          <div class="status-card">
+            <div class="meter health"><span id="hud-health-fill"></span><em>HP</em></div>
+            <div class="meter armor"><span id="hud-armor-fill"></span><em>AR</em></div>
+            <div class="cash-row">
+              <span class="cash" id="hud-money">$0</span>
+              <span class="stars" id="hud-stars" aria-label="Wanted level"></span>
+            </div>
+          </div>
+          <div id="hud-objective" class="objective hidden">
+            <div class="obj-tag" id="obj-tag">MISSION</div>
+            <div class="obj-title" id="obj-title"></div>
+            <div class="obj-text" id="obj-text"></div>
+            <div class="obj-dist" id="obj-dist"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="top-buttons">
+            <button id="btn-map" class="icon-btn" aria-label="Map">MAP</button>
+            <button id="btn-pause" class="icon-btn" aria-label="Pause">II</button>
+          </div>
+          <div class="zone-card">
+            <div class="zone-name" id="hud-zone-name">Brickhaven</div>
+            <div class="zone-sub"><span id="hud-street">Vega Street</span><span class="dot">•</span><span id="hud-clock">16:40</span></div>
+          </div>
+          <div id="hud-mp" class="mp-chip hidden"></div>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div class="minimap-wrap">
+            <canvas id="minimap" width="360" height="360"></canvas>
+            <div class="minimap-n">N</div>
+            <div class="minimap-ring"></div>
+          </div>
+          <div id="hud-radio" class="radio-chip">KBRK 98.4 · SUNSET DRIVE</div>
+        </div>
+
+        <div class="hud-bottom-right">
+          <div id="hud-weapon" class="weapon-card">
+            <div class="weapon-icon" id="weapon-icon"></div>
+            <div class="weapon-meta">
+              <div class="weapon-name" id="hud-weapon-name">FISTS</div>
+              <div class="weapon-ammo" id="hud-ammo">READY</div>
+            </div>
+          </div>
+          <div id="hud-vehicle" class="vehicle-card hidden">
+            <div class="veh-name" id="hud-vehicle-name">Brickhaven B70</div>
+            <div class="veh-speed"><span id="hud-speed">0</span><small>MPH</small></div>
+            <div class="veh-bar"><span id="hud-veh-fill"></span></div>
+          </div>
+        </div>
+
+        <div id="prompt" class="prompt hidden"></div>
+        <div id="toasts" class="toasts"></div>
+        <div id="banner" class="banner hidden">
+          <div class="banner-kicker" id="banner-kicker"></div>
+          <div class="banner-title" id="banner-title"></div>
+          <div class="banner-sub" id="banner-sub"></div>
+        </div>
+        <div id="bigtext" class="bigtext hidden">
+          <div class="bigtext-main" id="bigtext-main">WASTED</div>
+          <div class="bigtext-sub" id="bigtext-sub"></div>
+        </div>
+        <div id="mission-timer" class="mission-timer hidden"></div>
+        <div id="fps" class="fps hidden"></div>
+      </div>
+
+      <!-- ========================= TOUCH UI ========================= -->
+      <div id="touch-ui" class="hidden">
+        <div id="joy-zone" aria-label="Movement joystick">
+          <div id="joy-base"><div id="joy-knob"></div></div>
+        </div>
+        <div class="touch-cluster foot-only">
+          <button id="tb-sprint" class="tbtn tbtn-small" aria-label="Sprint">RUN</button>
+          <button id="tb-enter" class="tbtn tbtn-small" aria-label="Enter vehicle">CAR</button>
+          <button id="tb-switch" class="tbtn tbtn-small" aria-label="Switch weapon">SWAP</button>
+          <button id="tb-reload" class="tbtn tbtn-small" aria-label="Reload">RLD</button>
+          <button id="tb-jump" class="tbtn" aria-label="Jump">JUMP</button>
+          <button id="tb-fire" class="tbtn tbtn-fire" aria-label="Attack">HIT</button>
+        </div>
+        <div class="touch-cluster vehicle-only">
+          <button id="tb-exit" class="tbtn tbtn-small" aria-label="Exit vehicle">EXIT</button>
+          <button id="tb-handbrake" class="tbtn tbtn-small" aria-label="Handbrake">DRIFT</button>
+          <button id="tb-brake" class="tbtn tbtn-pedal" aria-label="Brake / reverse">BRAKE</button>
+          <button id="tb-gas" class="tbtn tbtn-pedal tbtn-gas" aria-label="Accelerate">GAS</button>
+        </div>
+      </div>
+
+      <!-- ========================= OVERLAYS ========================= -->
+      <div id="loading" class="screen">
+        <div class="loading-box">
+          <div class="logo-small">BRICK<span>HAVEN</span></div>
+          <div class="loading-bar"><span id="loading-fill"></span></div>
+          <div class="loading-text" id="loading-text">Building the city…</div>
+        </div>
+      </div>
+
+      <div id="menu" class="screen hidden">
+        <!-- MAIN MENU -->
+        <section class="panel panel-main" data-panel="main">
+          <div class="brand">
+            <div class="brand-kicker">AN ORIGINAL OPEN-WORLD ACTION GAME</div>
+            <h1 class="brand-title">BRICK<span>HAVEN</span></h1>
+            <div class="brand-tag">OWN THE STREETS. RULE THE COUNTY.</div>
+          </div>
+          <nav class="menu-list">
+            <button class="btn btn-primary" id="btn-story"><b>STORY MODE</b><small>The Vega Ledger · 6 missions</small></button>
+            <button class="btn" id="btn-continue"><b>CONTINUE</b><small id="continue-sub">Resume your saved game</small></button>
+            <button class="btn" id="btn-free"><b>FREE ROAM</b><small>Explore Brickhaven at your own pace</small></button>
+            <button class="btn" id="btn-multi"><b>LAN MULTIPLAYER</b><small>Host or join over a WiFi hotspot</small></button>
+            <button class="btn btn-ghost" id="btn-settings"><b>SETTINGS</b><small>Audio · graphics · controls</small></button>
+            <button class="btn btn-ghost" id="btn-help"><b>HOW TO PLAY</b><small>Controls &amp; survival guide</small></button>
+          </nav>
+          <div class="menu-foot">
+            <span>v1.0 · 100% original assets · works offline</span>
+            <span id="menu-save-note"></span>
+          </div>
+        </section>
+
+        <!-- MULTIPLAYER -->
+        <section class="panel panel-mp hidden" data-panel="mp">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">LOCAL WIFI HOTSPOT</div>
+              <h2>LAN MULTIPLAYER</h2>
+            </div>
+            <button class="close-btn" data-back="main" aria-label="Back">✕</button>
+          </div>
+          <div class="mp-grid">
+            <div class="mp-col">
+              <h3>HOST A GAME</h3>
+              <p class="muted">Open a room on this device. Friends on the same WiFi hotspot join with your room code.</p>
+              <label class="field"><span>YOUR NAME</span><input id="mp-host-name" maxlength="14" placeholder="Player" autocomplete="off" /></label>
+              <button class="btn btn-primary" id="btn-mp-host"><b>HOST ROOM</b><small>Create a room on the LAN relay</small></button>
+              <div id="mp-host-box" class="mp-host-box hidden">
+                <div class="room-code-label">ROOM CODE</div>
+                <div class="room-code" id="mp-room-code">----</div>
+                <div class="room-players" id="mp-host-players"></div>
+                <button class="btn btn-primary" id="btn-mp-start"><b>START CO-OP</b><small>Drop everyone into Brickhaven</small></button>
+                <button class="btn btn-ghost" id="btn-mp-close"><b>CLOSE ROOM</b></button>
+              </div>
+              <div class="mp-status" id="mp-host-status">Relay: checking…</div>
+            </div>
+            <div class="mp-col">
+              <h3>JOIN A GAME</h3>
+              <p class="muted">Enter the room code, or scan the LAN for open rooms automatically.</p>
+              <label class="field"><span>YOUR NAME</span><input id="mp-join-name" maxlength="14" placeholder="Player" autocomplete="off" /></label>
+              <div class="field-row">
+                <label class="field"><span>ROOM CODE</span><input id="mp-join-code" maxlength="4" placeholder="ABCD" autocomplete="off" /></label>
+                <label class="field"><span>RELAY ADDRESS <i>(blank = auto)</i></span><input id="mp-join-addr" placeholder="192.168.43.10:3100" autocomplete="off" /></label>
+              </div>
+              <button class="btn btn-primary" id="btn-mp-join"><b>JOIN ROOM</b><small>Connect with the code above</small></button>
+              <button class="btn" id="btn-mp-scan"><b>SCAN LAN FOR GAMES</b><small>Finds relays &amp; open rooms on this network</small></button>
+              <div class="mp-scan" id="mp-scan-results"></div>
+              <div class="mp-status" id="mp-join-status"></div>
+            </div>
+          </div>
+          <div class="mp-lobby hidden" id="mp-lobby">
+            <div class="lobby-head"><b id="mp-lobby-title">ROOM</b><span id="mp-lobby-code"></span></div>
+            <div class="lobby-players" id="mp-lobby-players"></div>
+            <div class="lobby-actions">
+              <button class="btn btn-primary hidden" id="btn-mp-lobby-start"><b>START CO-OP</b></button>
+              <button class="btn btn-ghost hidden" id="btn-mp-lobby-ready"><b>READY</b></button>
+              <button class="btn btn-ghost" id="btn-mp-leave"><b>LEAVE</b></button>
+            </div>
+          </div>
+          <div class="mp-help">
+            <b>How LAN play works:</b> run <code>npm run lan</code> on a PC, laptop or phone connected to the same WiFi/hotspot (it serves the game and the room relay on port 3100). Everyone opens <code>http://&lt;relay-ip&gt;:3100</code> (or uses the Android app and scans the LAN), one player hosts a room and the others join with the code. No internet connection is required.
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="panel panel-settings hidden" data-panel="settings">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">TUNE YOUR RIDE</div>
+              <h2>SETTINGS</h2>
+            </div>
+            <button class="close-btn" data-back="main" aria-label="Back">✕</button>
+          </div>
+          <div class="settings-grid">
+            <div class="setting">
+              <label for="set-master">Master volume <output id="out-master">80%</output></label>
+              <input type="range" id="set-master" min="0" max="100" step="1" />
+            </div>
+            <div class="setting">
+              <label for="set-music">Music volume <output id="out-music">35%</output></label>
+              <input type="range" id="set-music" min="0" max="100" step="1" />
+            </div>
+            <div class="setting">
+              <label for="set-sfx">Effects volume <output id="out-sfx">80%</output></label>
+              <input type="range" id="set-sfx" min="0" max="100" step="1" />
+            </div>
+            <div class="setting">
+              <label for="set-sens">Look sensitivity <output id="out-sens">100%</output></label>
+              <input type="range" id="set-sens" min="30" max="220" step="5" />
+            </div>
+            <div class="setting">
+              <span class="setting-label">Graphics quality</span>
+              <div class="segmented" id="set-quality">
+                <button data-v="low">LOW</button><button data-v="medium">MEDIUM</button><button data-v="high">HIGH</button>
+              </div>
+            </div>
+            <div class="setting">
+              <span class="setting-label">Touch controls</span>
+              <div class="segmented" id="set-touch">
+                <button data-v="auto">AUTO</button><button data-v="on">ON</button><button data-v="off">OFF</button>
+              </div>
+            </div>
+            <div class="setting setting-row">
+              <label for="set-invert">Invert camera Y</label>
+              <input type="checkbox" id="set-invert" class="switch" />
+            </div>
+            <div class="setting setting-row">
+              <label for="set-fps">Show FPS counter</label>
+              <input type="checkbox" id="set-fps" class="switch" />
+            </div>
+          </div>
+          <div class="panel-actions"><button class="btn btn-ghost" data-back="main"><b>DONE</b></button></div>
+        </section>
+
+        <!-- HOW TO PLAY -->
+        <section class="panel panel-help hidden" data-panel="help">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">FIELD MANUAL</div>
+              <h2>HOW TO PLAY</h2>
+            </div>
+            <button class="close-btn" data-back="main" aria-label="Back">✕</button>
+          </div>
+          <div class="help-grid">
+            <div class="help-card">
+              <h3>ON FOOT</h3>
+              <ul>
+                <li><kbd>W A S D</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> jump</li>
+                <li><kbd>Mouse drag</kbd> or <kbd>arrows</kbd> look around · <kbd>wheel</kbd> zoom</li>
+                <li><kbd>Left click</kbd> / <kbd>J</kbd> attack or shoot · <kbd>Q</kbd> / <kbd>1-4</kbd> weapons · <kbd>R</kbd> reload</li>
+                <li><kbd>F</kbd> enter / exit vehicle · <kbd>E</kbd> interact with shops</li>
+                <li><kbd>M</kbd> map · <kbd>Esc</kbd> pause · <kbd>H</kbd> horn (in a car)</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h3>DRIVING</h3>
+              <ul>
+                <li><kbd>W</kbd> / <kbd>S</kbd> throttle &amp; brake · <kbd>A</kbd> / <kbd>D</kbd> steer</li>
+                <li><kbd>Space</kbd> or <kbd>Shift</kbd> handbrake drift</li>
+                <li>Smash into things and the car takes damage — it can catch fire and explode.</li>
+                <li>Cars can be abandoned in water. Swim back to shore!</li>
+                <li>Shops: Diner / Big Bite / Corner 24 heal, AmmoNation sells guns, Auto Fix repairs.</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h3>HEAT &amp; SURVIVAL</h3>
+              <ul>
+                <li>Crimes raise your wanted stars. Cops give chase, shoot, and will bust you up close.</li>
+                <li>Busted: you lose your guns and some cash. Wasted: you wake up at Brickhaven General.</li>
+                <li>Stay out of sight long enough and the heat cools down.</li>
+                <li>Yellow markers are mission objectives. Pickups refill health, armor, ammo and cash.</li>
+                <li>Save from the pause menu or at the Vega safehouse.</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h3>MISSIONS</h3>
+              <ul>
+                <li><b>The Vega Ledger:</b> six story missions that tour the whole map — the diner, the docks, Briar County and the bank heist.</li>
+                <li>Walk into the yellow contact marker to begin the next job.</li>
+                <li>If you get wasted or busted, the current job resets to its contact.</li>
+                <li>Free Roam and LAN co-op are unlocked from the start.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-actions"><button class="btn btn-ghost" data-back="main"><b>GOT IT</b></button></div>
+        </section>
+
+        <!-- PAUSE -->
+        <section class="panel panel-pause hidden" data-panel="pause">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker" id="pause-kicker">GAME PAUSED</div>
+              <h2 id="pause-title">PAUSED</h2>
+            </div>
+          </div>
+          <div class="pause-stats" id="pause-stats"></div>
+          <nav class="menu-list menu-list-compact">
+            <button class="btn btn-primary" id="btn-resume"><b>RESUME</b></button>
+            <button class="btn" id="btn-pause-map"><b>OPEN MAP</b><small>Districts, markers and services</small></button>
+            <button class="btn" id="btn-save"><b>SAVE GAME</b><small id="save-sub">Progress is stored on this device</small></button>
+            <button class="btn" id="btn-load"><b>LOAD LAST SAVE</b></button>
+            <button class="btn" id="btn-pause-settings"><b>SETTINGS</b></button>
+            <button class="btn btn-ghost" id="btn-quit"><b>QUIT TO MAIN MENU</b></button>
+          </nav>
+        </section>
+
+        <!-- FULL MAP -->
+        <section class="panel panel-map hidden" data-panel="map">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">BRICKHAVEN &amp; BRIAR COUNTY</div>
+              <h2>CITY MAP</h2>
+            </div>
+            <button class="close-btn" id="map-close" aria-label="Close map">✕</button>
+          </div>
+          <div class="map-layout">
+            <div class="fullmap-wrap"><canvas id="fullmap" width="1230" height="840"></canvas></div>
+            <div class="map-legend">
+              <div class="legend-title">LEGEND</div>
+              <div class="legend-row"><i class="blip blip-you"></i>You</div>
+              <div class="legend-row"><i class="blip blip-obj"></i>Objective</div>
+              <div class="legend-row"><i class="blip blip-safe"></i>Safehouse</div>
+              <div class="legend-row"><i class="blip blip-shop"></i>Diner / food</div>
+              <div class="legend-row"><i class="blip blip-ammo"></i>AmmoNation</div>
+              <div class="legend-row"><i class="blip blip-garage"></i>Auto Fix Garage</div>
+              <div class="legend-row"><i class="blip blip-cop"></i>Police</div>
+              <div class="legend-row"><i class="blip blip-cash"></i>Cash stash</div>
+              <div class="legend-title" style="margin-top:14px">DISTRICTS</div>
+              <p class="muted small">Downtown · Market · Northside · Midtown · Eastside · Maple Heights · Harbor District · Sunset Beach · Riverside Bridge · Briar County · Briar Farmlands</p>
+              <p class="muted small">The yellow arrow is you. Mission markers pulse on both maps.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="rotate-hint" class="screen hidden">
+        <div class="rotate-box">
+          <div class="rotate-icon">⟳</div>
+          <b>ROTATE YOUR DEVICE</b>
+          <span>Brickhaven is best played in landscape.</span>
+        </div>
+      </div>
+      <div id="fatal" class="screen hidden">
+        <div class="fatal-box">
+          <b>Brickhaven could not start</b>
+          <span id="fatal-text">Your browser may not support WebGL.</span>
+          <button class="btn" onclick="location.reload()"><b>TRY AGAIN</b></button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
