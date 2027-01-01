@@ -220,7 +220,9 @@ export class MissionSystem {
     const steps = m.def.steps(g);
     if (m.stepIndex >= steps.length) { this._completeMission(); return; }
     const st = steps[m.stepIndex];
-    m.step = st; m.stepT = 0; m.data = {}; m.thugs = []; m.collected = [];
+    // m.data persists across the steps of one mission (e.g. the cargo van id
+    // chosen in getVehicle is needed again by the following driveTo step).
+    m.step = st; m.stepT = 0; m.thugs = []; m.collected = [];
     m.timer = st.time || 0;
     g.audio.pickup('chime');
     if (st.onStart) st.onStart(m);

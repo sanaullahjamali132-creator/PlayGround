@@ -11,8 +11,7 @@
     "lan": "node server.mjs",
     "preview": "vite preview",
     "cap:sync": "npm run build && cap sync android",
-    "android:apk": "cd android && ./gradlew assembleDebug",
-    "test:e2e": "node tests/e2e.mjs"
+    "android:apk": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.0",

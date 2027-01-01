@@ -523,6 +523,8 @@ class Game {
   resumeGame() {
     if (this.state !== 'paused') return;
     this.state = 'playing';
+    this.panel = 'main';
+    this.controls.endFrame();
     this.ui.hideMenu();
     this.ui.showHUD(true);
     this._updateTouchVisibility();
@@ -1067,7 +1069,10 @@ class Game {
         this.showPanel('main');
       }
     }
-    if (s.mapPressed && this.state === 'playing') this.openMap('game');
+    if (s.mapPressed) {
+      if (this.state === 'playing') this.openMap('game');
+      else if (this.state === 'paused' && this.panel === 'map') this.closeMap();
+    }
 
     if (this.state === 'menu' || this.state === 'loading') {
       this.cam.menu(dt);

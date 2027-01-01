@@ -153,6 +153,7 @@ export class Controls {
     hold('tb-jump', () => { s.jumpPressed = true; });
     hold('tb-sprint', () => {}, () => {});
     hold('tb-enter', () => { s.enterPressed = true; }, () => {});
+    hold('tb-exit', () => { s.enterPressed = true; }, () => {});
     hold('tb-switch', () => { s.switchPressed = true; });
     hold('tb-reload', () => { s.reloadPressed = true; });
     hold('tb-gas', () => { s.gasHeld = true; }, () => { s.gasHeld = false; });

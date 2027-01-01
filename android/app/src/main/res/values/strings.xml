@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Brickhaven</string>
+    <string name="title_activity_main">Brickhaven</string>
+    <string name="package_name">com.brickhaven.game</string>
+    <string name="custom_url_scheme">com.brickhaven.game</string>
+</resources>

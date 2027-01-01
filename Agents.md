@@ -6,8 +6,8 @@
 
 ## Shared machine
 
-- Another build may run on this machine. Serve the app on port 3100, already set as PORT. Leave other ports alone.
-- Keep temporary files in /tmp/omg8179877344491775.
+- Another build may run on this machine. Serve the app on port 3000, already set as PORT. Leave other ports alone.
+- Keep temporary files in /tmp/omg8179877734927704.
 
 ## Linux browser and WebGPU capture
 

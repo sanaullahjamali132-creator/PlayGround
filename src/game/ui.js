@@ -32,9 +32,11 @@ export class UI {
       bigtext: $('bigtext'), bigtextMain: $('bigtext-main'), bigtextSub: $('bigtext-sub'), timer: $('mission-timer'),
       minimap: $('minimap'), fullmap: $('fullmap'), mapPanel: document.querySelector('.panel-map'),
       bannerTimer: null, bigtextTimer: null, toastId: 0,
-      fpsAcc: 0, fpsFrames: 0, hudT: 0, lastZone: '', lastStreet: '',
-      starEls: [], lastWeapon: null, lastObjDist: null,
+      starEls: [],
     };
+    // HUD refresh timers/state live on the UI instance (not the element map).
+    this.fpsAcc = 0; this.fpsFrames = 0; this.hudT = 0; this.lastZone = ''; this.lastStreet = '';
+    this.lastWeapon = null; this.lastObjDist = null;
     // pre-build the 5 wanted stars
     for (let i = 0; i < 5; i++) {
       const s = document.createElement('i');
